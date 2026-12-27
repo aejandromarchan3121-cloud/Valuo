@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { min-height: 100%; background: #050608; }
+body {
+  margin: 0;
+  color: #e8ecf4;
+  font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+input, button { font-family: inherit; }
+input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }
