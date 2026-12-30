@@ -1,6 +1,6 @@
 const caja = 'rounded-2xl border border-white/10 bg-[#090c12] p-3';
 const campo = 'mt-1 w-full rounded-xl border border-white/10 bg-[#050608] px-3 py-2 text-sm text-white outline-none';
-const REGLAS = [['ahorroPct', 'Ahorro al cobrar', 0, 30, 1, '%', 'ahorro'], ['comidaPct', 'Comida protegida', 10, 70, 1, '%', 'comida'], ['topeBebidasPct', 'Tope de bebidas', 0, 25, 1, '%', 'bebidas'], ['esperaSeg', 'Pausa antes de un impulso', 0, 60, 5, ' s']];
+const REGLAS = [['ahorroPct', 'Ahorro al cobrar', 0, 30, 1, '%', 'ahorro'], ['comidaPct', 'Comida (de lo que queda tras ahorrar)', 10, 70, 1, '%', 'comida'], ['topeBebidasPct', 'Tope de bebidas', 0, 25, 1, '%', 'bebidas'], ['esperaSeg', 'Pausa antes de un impulso', 0, 60, 5, ' s']];
 
 export default function Presupuestos({ config, reparto, fmt, onCambiar }) {
   const numero = (clave, label, min = 0, max = 1e12) => (

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, Calculator, Eye, EyeOff, ListOrdered, Settings, Wallet } from 'lucide-react';
+import { ArrowDown, ArrowUp, Calculator, Eye, EyeOff, ListOrdered, Wallet } from 'lucide-react';
 import { MONEDAS, convertir, formatear, saldoCuenta, tasaDe } from '../modules/money';
 
 const caja = 'rounded-2xl border border-white/10 bg-[#090c12] p-3';
-const ACCESOS = [['calculadora', 'Calculadora', Calculator], ['historial', 'Movimientos', ListOrdered], ['cuentas', 'Cuentas', Wallet], ['config', 'Ajustes', Settings]];
+const ACCESOS = [['calculadora', 'Calculadora', Calculator], ['historial', 'Movimientos', ListOrdered], ['cuentas', 'Cuentas', Wallet]];
 const PROVEEDORES = [['Binance P2P', 'https://p2p.binance.com'], ['El Dorado', 'https://eldorado.io']];
 const leerMeta = () => { try { return localStorage.getItem('valuo:meta-usdt') || ''; } catch { return ''; } };
 
@@ -13,6 +13,7 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
   const [oculto, setOculto] = useState(false);
   const [meta, setMeta] = useState(leerMeta);
   const [abierto, setAbierto] = useState(false);
+  const [bs, setBs] = useState('');
 
   const sumar = (valores) => (valores.includes(null) ? null : valores.reduce((a, b) => a + b, 0));
   const total = sumar(cuentas.map((c) => convertir(saldoCuenta(c, movimientos, transferencias), c.moneda, ver, tasas)));
@@ -35,7 +36,7 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
   const topes = [['Bebidas', res.gastos.bebidas, res.reparto.bebidas, res.pctBebidas], ['Comida', res.gastos.comida, res.reparto.comida, res.pctComida], ['Libre', res.gastos.impulso + res.gastos.otros, res.reparto.libre, res.pctLibre]];
 
   const barra = (pct, c) => (
-    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: c }} /></span>
+    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full transition-all duration-700" style={{ width: `${Math.max(0, Math.min(100, pct))}%`, background: c }} /></span>
   );
 
   return (
@@ -57,7 +58,7 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
         </div>
       </motion.section>
 
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {ACCESOS.map(([id, label, Icono]) => (
           <button key={id} type="button" onClick={() => onIr(id)} className="flex flex-col items-center gap-1 rounded-2xl bg-white/5 py-2.5 text-[10px] font-semibold text-slate-300 active:scale-95">
             <Icono size={20} className="text-[#8B7CFF]" />{label}
@@ -69,9 +70,9 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
         <div className="flex items-end justify-between gap-2">
           <div>
             <p className="text-xs text-slate-400">Puedes gastar hoy</p>
-            <p className="text-2xl font-extrabold" style={{ color }}>{deCop(Math.max(0, res.diario))}</p>
+            <p className="text-2xl font-extrabold" style={{ color }}>{res.hayCobro ? deCop(Math.max(0, res.diario)) : 'Registra tu cobro'}</p>
           </div>
-          <span className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: `${color}26`, color }}>{estadoLabel}</span>
+          <span className="rounded-full px-2.5 py-1 text-[11px] font-bold" style={{ background: `${color}26`, color }}>{res.hayCobro ? estadoLabel : 'Estimado pendiente'}</span>
         </div>
         {barra(res.pctCiclo, color)}
         <p className="mt-1 text-[11px] text-slate-500">{res.cicloVencido ? 'Ciclo terminado' : `Día ${Math.min(res.transcurridos, config.cicloDias)} de ${config.cicloDias} · quedan ${deCop(Math.max(0, res.restante))}`}</p>
@@ -98,7 +99,7 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
           <span className="block text-[11px] text-slate-400">Ahorro en USDT</span>
           <span className="block truncate text-sm font-bold text-white">{mostrar(usdt, 'USDT')}</span>
           {barra(avance, '#8B7CFF')}
-          <span className="mt-1 block text-[10px] font-semibold text-[#8B7CFF]">{!cuentasUsdt.length ? 'Crear cuenta' : abierto ? 'Cerrar' : 'Comprar y meta'}</span>
+          <span className="mt-1 block text-[10px] font-semibold text-[#8B7CFF]">{!cuentasUsdt.length ? 'Crear cuenta' : abierto ? 'Cerrar' : 'Bs a USDT y meta'}</span>
         </button>
       </div>
 
@@ -107,6 +108,10 @@ export default function Inicio({ cuentas, movimientos, transferencias, tasas, on
           <input aria-label="Meta de ahorro en USDT" inputMode="numeric" placeholder="Tu meta en USDT" value={meta}
             onChange={(e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 7); setMeta(v); try { localStorage.setItem('valuo:meta-usdt', v); } catch { /* solo esta sesión */ } }}
             className="w-full rounded-xl border border-white/10 bg-[#050608] px-3 py-2 text-sm text-white outline-none" />
+          <input aria-label="Bolívares a cambiar" inputMode="decimal" placeholder="¿Cuántos Bs quieres pasar a USDT?" value={bs}
+            onChange={(e) => setBs(e.target.value.replace(/[^\d,]/g, ''))}
+            className="w-full rounded-xl border border-white/10 bg-[#050608] px-3 py-2 text-sm text-white outline-none" />
+          {bs && <p className="text-xs text-white">{tasas.VES_P2P ? `≈ ${formatear(Number(bs.replace(',', '.')) / tasas.VES_P2P, 'USDT')} (tasa paralela de referencia)` : 'Aún no hay tasa: escríbela en Calculadora'}</p>}
           <div className="grid grid-cols-3 gap-2 text-center text-[11px] font-semibold text-white">
             {PROVEEDORES.map(([nombre, url]) => <a key={url} href={url} target="_blank" rel="noreferrer" className="rounded-xl bg-white/10 py-2">{nombre}</a>)}
             <button type="button" onClick={() => onIr('historial')} className="rounded-xl bg-[#8B7CFF] py-2 text-[#050608]">Registrar</button>

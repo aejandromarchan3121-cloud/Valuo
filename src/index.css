@@ -11,6 +11,7 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
+input[type="range"] { -webkit-appearance: auto; appearance: auto; accent-color: #8B7CFF; }
 input, button { font-family: inherit; }
 input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; } }

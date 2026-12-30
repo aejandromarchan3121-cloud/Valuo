@@ -23,6 +23,8 @@ import { CONFIG_INICIAL, DIA, ESTADOS, PALETA, colorBarra, colorFondo, fmtCOP, f
 import { CATEGORIAS, agregar, borrar, crearMovimiento, uid } from './../modules/expenseGuard';
 import { COLOR_SEVERIDAD, generarAlertas, notificar, pedirPermiso } from './../modules/alertOverlay';
 import { cargar, estadoInicial, exportarJSON, guardar, importarJSON, limpiar } from './../modules/storageSync';
+import useNube from './../modules/useNube';
+import { sincronizarTasas } from './../modules/ratesSync';
 import { migrarMovimiento } from './../modules/money';
 
 const spring = { type: 'spring', stiffness: 260, damping: 26 };
@@ -119,6 +121,12 @@ export default function App()
   const [overlay, setOverlay] = useState(null);
   const [aviso, setAviso] = useState('');
   const [confirmarBorrado, setConfirmarBorrado] = useState(false);
+  useNube(estado, setEstado);
+  useEffect(() => {
+    sincronizarTasas(estado.tasas).then((r) => {
+      if (r.cambioAlgo) setEstado((e) => ({ ...e, tasas: { ...r.tasas, vesActiva: e.tasas.vesActiva } }));
+    });
+  }, []);
   const heroCtl = useAnimationControls();
   const prevAlerta = useRef(null);
   const archivo = useRef(null);

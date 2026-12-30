@@ -97,6 +97,28 @@ export default function QuickAddSheet({ open, onClose, config, onGasto, onCobro,
     onClose();
   };
 
+const [tecladoAlto, setTecladoAlto] = useState(0);
+
+useEffect(() => {
+  if (!open || !window.visualViewport) return;
+
+  const actualizarViewport = () => {
+    const vv = window.visualViewport;
+    const altoTeclado = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    setTecladoAlto(altoTeclado);
+  };
+
+  actualizarViewport();
+  window.visualViewport.addEventListener('resize', actualizarViewport);
+  window.visualViewport.addEventListener('scroll', actualizarViewport);
+
+  return () => {
+    window.visualViewport.removeEventListener('resize', actualizarViewport);
+    window.visualViewport.removeEventListener('scroll', actualizarViewport);
+    setTecladoAlto(0);
+  };
+}, [open]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -110,24 +132,27 @@ export default function QuickAddSheet({ open, onClose, config, onGasto, onCobro,
             onClick={onClose}
           />
           <motion.div
-            key="hoja"
-            className="fixed inset-x-0 bottom-0 z-[60] mx-auto max-h-[88dvh] max-w-md overflow-y-auto overscroll-contain rounded-t-[32px] border border-b-0 border-white/15 bg-[#090c12] px-5 pt-3 shadow-2xl will-change-transform"
-            style={{
-              paddingBottom: 'calc(env(safe-area-inset-bottom) + 24px)',
-            }}
-            drag="y"
-            dragControls={controls}
-            dragListener={false}
-            dragConstraints={{ top: 0, bottom: 0 }}
-            dragElastic={{ top: 0, bottom: 0.6 }}
-            onDragEnd={(_, info) => {
-              if (info.offset.y > 100 || info.velocity.y > 500) onClose();
-            }}
-            initial={{ y: '100%' }}
-            animate={{ y: 0 }}
-            exit={{ y: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          >
+  key="hoja"
+  className="fixed inset-x-0 z-[50] mx-auto max-w-md overflow-y-auto overscroll-contain rounded-t-[32px] border border-b-0 border-white/15 bg-[#090c12] px-5 pt-3 shadow-2xl will-change-transform"
+  style={{
+    bottom: `${tecladoAlto}px`,
+    maxHeight: tecladoAlto > 0 ? `calc(100dvh - ${tecladoAlto}px - 16px)` : '90dvh',
+    paddingBottom: tecladoAlto > 0 ? '16px' : 'calc(env(safe-area-inset-bottom) + 24px)',
+  }}
+  drag="y"
+  dragControls={controls}
+  dragListener={false}
+  dragConstraints={{ top: 0, bottom: 0 }}
+  dragElastic={{ top: 0, bottom: 0.6 }}
+  onDragEnd={(_, info) => {
+    if (info.offset.y > 100 || info.velocity.y > 500) onClose();
+  }}
+  initial={{ y: '100%' }}
+  animate={{ y: 0 }}
+  exit={{ y: '100%' }}
+  transition={{ type: 'spring', damping: 28, stiffness: 300 }}
+>
+
             <div
               className="flex justify-center pb-3 pt-1"
               style={{ touchAction: 'none' }}

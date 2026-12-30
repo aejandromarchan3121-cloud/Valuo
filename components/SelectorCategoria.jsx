@@ -25,7 +25,7 @@ export default function SelectorCategoria({ lista, activa, onElegir, onCrear }) 
 
   return (
     <div className="space-y-2">
-      <div className="grid max-h-40 grid-cols-4 gap-1.5 overflow-y-auto overscroll-contain">
+      <div className="grid grid-cols-4 gap-1.5">
         {lista.map((c) => boton(c.id, c.nombre, c.color, ICONOS[c.id] ?? Tag, activa === c.id, () => onElegir(c.id)))}
         {boton('nueva', 'Nueva', '#8B7CFF', Plus, creando, () => setCreando(!creando))}
       </div>
